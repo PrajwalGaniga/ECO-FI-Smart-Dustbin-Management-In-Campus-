@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Fi Admin | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary: #4ECCA3;
+            --primary-soft: rgba(78, 204, 163, 0.1);
+            --bg: #0B0E14;
+            --surface: #161B22;
+            --surface-light: #21262D;
+            --border: #30363D;
+            --text-main: #E6EDF3;
+            --text-muted: #8B949E;
+            --danger: #E94560;
+            --warning: #F1C40F;
+            --sidebar-width: 260px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text-main); display: flex; min-height: 100vh; }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 30px;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -1px;
+        }
+
+        .nav-links { padding: 10px 20px; flex-grow: 1; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+        .nav-item.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            padding: 40px;
+            max-width: calc(100vw - var(--sidebar-width));
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome-box h1 { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+        .welcome-box p { color: var(--text-muted); font-size: 14px; }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .stat-card h3 { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+        .stat-card .value { font-size: 32px; font-weight: 800; display: block; margin-bottom: 4px; }
+        .stat-card .trend { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .stat-card .icon-overlay {
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 80px;
+            opacity: 0.03;
+            color: var(--text-main);
+        }
+
+        /* Charts Section */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .chart-container {
+            background: var(--surface);
+            padding: 30px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+        }
+        .chart-container h2 { font-size: 18px; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+
+        @media (max-width: 1024px) {
+            .charts-grid { grid-template-columns: 1fr; }
+            .sidebar { width: 80px; }
+            .sidebar .nav-item span:not(.material-symbols-outlined) { display: none; }
+            .sidebar-header { padding: 20px; justify-content: center; }
+            .sidebar-header span:not(.material-symbols-outlined) { display: none; }
+            .main-content { margin-left: 80px; max-width: calc(100vw - 80px); }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <span class="material-symbols-outlined" style="font-size: 32px;">recycling</span>
+            <span>Eco-Fi</span>
+        </div>
+        <nav class="nav-links">
+            <a href="/dashboard" class="nav-item active">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/manage-dustbins" class="nav-item">
+                <span class="material-symbols-outlined">delete</span>
+                <span>Dustbins</span>
+            </a>
+            <a href="/leaderboard" class="nav-item">
+                <span class="material-symbols-outlined">leaderboard</span>
+                <span>Leaderboard</span>
+            </a>
+            <a href="/admin/complaints" class="nav-item">
+                <span class="material-symbols-outlined">handyman</span>
+                <span>Maintenance</span>
+            </a>
+            <a href="/warnings" class="nav-item">
+                <span class="material-symbols-outlined">security</span>
+                <span>Security</span>
+            </a>
+        </nav>
+        <div style="padding: 20px;">
+            <a href="/" class="nav-item" style="color: var(--danger);">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="header-top">
+            <div class="welcome-box">
+                <h1>Command Center</h1>
+                <p>Welcome back, Administrator. System is running healthy.</p>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <span class="material-symbols-outlined" style="cursor:pointer; color: var(--text-muted);">notifications</span>
+                <span class="material-symbols-outlined" style="cursor:pointer; color: var(--text-muted);">settings</span>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Students</h3>
+                <span class="value">{{ student_count }}</span>
+                <span class="trend" style="color: var(--primary);"><span class="material-symbols-outlined" style="font-size: 14px;">trending_up</span> +12% this month</span>
+                <span class="material-symbols-outlined icon-overlay">group</span>
+            </div>
+            <div class="stat-card">
+                <h3>Active Dustbins</h3>
+                <span class="value">{{ bin_count }}</span>
+                <span class="trend" style="color: var(--primary);">System Online</span>
+                <span class="material-symbols-outlined icon-overlay">delete</span>
+            </div>
+            <div class="stat-card">
+                <h3>Open Complaints</h3>
+                <span class="value" style="color: var(--warning);">{{ complaint_count }}</span>
+                <span class="trend" style="color: var(--warning);">Pending Action</span>
+                <span class="material-symbols-outlined icon-overlay">handyman</span>
+            </div>
+            <div class="stat-card">
+                <h3>Security Alerts</h3>
+                <span class="value" style="color: var(--danger);">{{ warning_count }}</span>
+                <span class="trend" style="color: var(--danger);">Fraud attempts</span>
+                <span class="material-symbols-outlined icon-overlay">security</span>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h2><span class="material-symbols-outlined" style="color:var(--primary)">analytics</span> Waste Collection Trend</h2>
+                <canvas id="collectionChart" height="100"></canvas>
+            </div>
+            <div class="chart-container">
+                <h2><span class="material-symbols-outlined" style="color:var(--secondary)">pie_chart</span> Bin Health</h2>
+                <canvas id="binHealthChart"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Graph 1: Line Chart for Collection Trend
+        const ctx1 = document.getElementById('collectionChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels | tojson }},
+                datasets: [{
+                    label: 'Items Recycled',
+                    data: {{ chart_data | tojson }},
+                    borderColor: '#4ECCA3',
+                    backgroundColor: 'rgba(78, 204, 163, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: '#30363D' }, ticks: { color: '#8B949E' } },
+                    x: { grid: { display: false }, ticks: { color: '#8B949E' } }
+                }
+            }
+        });
+
+        // Graph 2: Doughnut for Bin Health
+        const ctx2 = document.getElementById('binHealthChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Healthy', 'Warning', 'Full'],
+                datasets: [{
+                    data: {{ bin_status_data | tojson }},
+                    backgroundColor: ['#4ECCA3', '#F1C40F', '#E94560'],
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#8B949E', padding: 20, font: { family: 'Inter', size: 12 } }
+                    }
+                },
+                cutout: '75%'
+            }
+        });
+    </script>
+</body>
+</html>

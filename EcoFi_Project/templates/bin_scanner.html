@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Eco-Fi Smart Bin | Kiosk Command</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    
+    <style>
+        :root {
+            --primary: #4ECCA3;
+            --primary-soft: rgba(78, 204, 163, 0.1);
+            --primary-glow: rgba(78, 204, 163, 0.4);
+            --bg: #0B0E14;
+            --surface: #161B22;
+            --border: #30363D;
+            --text-main: #E6EDF3;
+            --text-muted: #8B949E;
+            --accent: #E94560;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg); 
+            background-image: 
+                radial-gradient(circle at 50% -20%, rgba(78, 204, 163, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, rgba(78, 204, 163, 0.05) 0%, transparent 30%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container { width: 100%; max-width: 480px; position: relative; }
+
+        /* Jury Demo Controls */
+        .dev-tool {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+        .dev-tool select {
+            background: var(--surface);
+            color: var(--primary);
+            border: 1px solid var(--border);
+            padding: 6px;
+            border-radius: 8px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        h1.brand-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 32px;
+            letter-spacing: 4px;
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--text-main);
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+        h1.brand-title span { color: var(--primary); }
+
+        /* Card System */
+        .card {
+            background: var(--surface);
+            border-radius: 32px;
+            border: 1px solid var(--border);
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            animation: cardEntrance 0.6s var(--transition);
+        }
+        @keyframes cardEntrance { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Scanner Frame */
+        #reader {
+            width: 100%;
+            border-radius: 24px;
+            border: 2px solid var(--primary);
+            overflow: hidden;
+            background: #000;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        #reader::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+            animation: scannerLine 2s linear infinite;
+            z-index: 10;
+        }
+        @keyframes scannerLine { 0% { top: 0; } 50% { top: 100%; } 100% { top: 0; } }
+
+        /* Progress Dots for Scanning */
+        .progress-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 15px 0;
+        }
+        .dot {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: var(--transition);
+        }
+        .dot.active {
+            background: var(--primary);
+            box-shadow: 0 0 12px var(--primary);
+            transform: scale(1.2);
+        }
+
+        /* Inputs & Buttons */
+        input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 16px;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); outline: none; }
+
+        .btn {
+            background: var(--primary);
+            color: var(--bg);
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            width: 100%;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn:hover { background: #fff; transform: translateY(-2px); }
+        .btn:active { transform: scale(0.98); }
+        .btn-red { background: var(--accent); color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+        .btn-blue { background: #3498db; color: white; }
+
+        .hidden { display: none !important; }
+
+        /* Camera / Preview View */
+        video, #preview-img {
+            width: 100%;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: #000;
+            margin-bottom: 20px;
+        }
+
+        /* Tag Styling */
+        .tag-container { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; }
+        .tag {
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            border: 1px solid var(--primary-glow);
+        }
+
+        /* Status UI */
+        .status-header { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: var(--primary); margin-bottom: 15px; text-transform: uppercase; }
+        
+        .confirm-box {
+            text-align: center;
+        }
+        .usn-display {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 20px 0;
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        /* Reward Screen */
+        .reward-box {
+            background: rgba(255,255,255,0.03);
+            border-radius: 24px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid var(--border);
+        }
+        #qr-display {
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            display: inline-block;
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="dev-tool">
+            <span style="color:var(--text-muted); font-weight:700;">JURY OVERRIDE</span>
+            <select id="dev-override">
+                <option value="None">🎲 RANDOM SELECTION</option>
+                <option value="WiFi">📶 FORCE WIFI</option>
+                <option value="Xerox">🖨️ FORCE XEROX</option>
+                <option value="Canteen">🍔 FORCE CANTEEN</option>
+            </select>
+        </div>
+
+        <h1 class="brand-title">ECO-FI<span>BIN</span></h1>
+
+        <div id="auth-section">
+            <div id="scan-status" class="status-header">Align Student ID Card</div>
+            <div id="reader"></div>
+            
+            <div class="progress-indicator">
+                <div class="dot" id="dot-1"></div>
+                <div class="dot" id="dot-2"></div>
+            </div>
+
+            <div class="card">
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:15px;">Manual USN Access</p>
+                <input type="text" id="manual-usn" placeholder="4SN23..." autocomplete="off">
+                <button class="btn" onclick="confirmUSN(document.getElementById('manual-usn').value)">
+                    <span class="material-symbols-outlined">verified_user</span>
+                    Verify Identity
+                </button>
+            </div>
+        </div>
+
+        <div id="id-confirm-section" class="hidden">
+            <div class="card confirm-box">
+                <div class="status-header">Identity Detected</div>
+                <p style="color:var(--text-muted); font-size:14px;">Is this ID correct?</p>
+                
+                <div class="usn-display" id="captured-usn">4SN23CG000</div>
+                
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:20px;">
+                    <button class="btn" onclick="goToWasteSection()">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        Yes, Confirm
+                    </button>
+                    <button class="btn btn-outline" onclick="restartScanner()">
+                        <span class="material-symbols-outlined">replay</span>
+                        Re-scan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="waste-section" class="hidden">
+            <div class="card">
+                <div id="welcome-msg" class="status-header">Hi, Student</div>
+                <video id="webcam" autoplay playsinline></video>
+                <p style="font-size:14px; color:var(--text-muted); margin-bottom:20px;">Position waste item in center of frame</p>
+                <button class="btn" id="analyze-btn" onclick="captureWaste()">
+                    <span class="material-symbols-outlined">visibility</span>
+                    Analyze Object
+                </button>
+            </div>
+        </div>
+
+        <div id="analysis-section" class="hidden">
+            <div class="card">
+                <div class="status-header">AI Neural Validation</div>
+                <img id="preview-img">
+                
+                <div id="detected-tags" class="tag-container"></div>
+                
+                <div id="warning-area" class="hidden">
+                    <div style="display:flex; align-items:center; gap:10px; color:var(--accent); font-weight:800; margin-bottom:5px;">
+                        <span class="material-symbols-outlined">dangerous</span>
+                        OBJECT REJECTED
+                    </div>
+                    <small style="color:var(--text-muted)">Non-recyclable material detected.</small>
+                </div>
+
+                <div style="margin-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <button class="btn" id="dispose-btn" onclick="processDisposal()">
+                        <span class="material-symbols-outlined">recycling</span>
+                        Confirm
+                    </button>
+                    <button class="btn btn-red" onclick="retakePhoto()">
+                        <span class="material-symbols-outlined">replay</span>
+                        Retry
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="wifi-section" class="hidden">
+            <div class="card">
+                <div class="status-header" style="color:#3498db">Tunnel Unlocked</div>
+                <h2 style="margin-bottom:10px;">📶 FREE WIFI</h2>
+                <div id="qr-display">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=WIFI:S:ECO_FI_Router_1;T:WPA;P:eco_fi_01;;" alt="Wifi QR">
+                </div>
+                <button class="btn btn-blue" style="margin-top:25px;" onclick="location.reload()">Done</button>
+            </div>
+        </div>
+
+        <div id="generic-reward-section" class="hidden">
+            <div class="card">
+                <div style="font-size: 50px; margin-bottom:15px;">🎁</div>
+                <div class="status-header">Reward Secured</div>
+                <div class="reward-box">
+                    <h1 id="final-reward-name" style="font-size:24px; margin-bottom:10px;"></h1>
+                    <p id="final-reward-desc" style="font-size:13px; color:var(--text-muted);"></p>
+                </div>
+                <button class="btn" style="margin-top:30px;" onclick="location.reload()">Next Transaction</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentUSN = "";
+        let lastRead = "";
+        let readCount = 0;
+        let lastDetectionData = null;
+        let finalRewardData = null;
+        let html5QrCode = null;
+        
+        // --- 1. OPTIMIZED SCANNER LOGIC ---
+        function startScanner() {
+            html5QrCode = new Html5Qrcode("reader");
+            const config = { fps: 20, qrbox: { width: 250, height: 150 } };
+            
+            html5QrCode.start({ facingMode: "environment" }, config, (decodedText) => {
+                // Stabilizer: Only need 2 consecutive matches for speed
+                if (decodedText === lastRead) {
+                    readCount++;
+                } else {
+                    lastRead = decodedText;
+                    readCount = 1;
+                }
+
+                // Update visual progress dots
+                if(readCount >= 1) document.getElementById('dot-1').classList.add('active');
+                if(readCount >= 2) document.getElementById('dot-2').classList.add('active');
+
+                if (readCount >= 2) {
+                    html5QrCode.stop().then(() => {
+                        showVerificationCheckpoint(decodedText);
+                    }).catch(err => console.error(err));
+                }
+            }).catch(err => {
+                document.getElementById('scan-status').innerText = "CAMERA INACTIVE";
+            });
+        }
+
+        window.onload = startScanner;
+
+        function showVerificationCheckpoint(usn) {
+            currentUSN = usn.toUpperCase();
+            document.getElementById('captured-usn').innerText = currentUSN;
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('id-confirm-section').classList.remove('hidden');
+        }
+
+        function restartScanner() {
+            document.getElementById('id-confirm-section').classList.add('hidden');
+            document.getElementById('auth-section').classList.remove('hidden');
+            document.getElementById('dot-1').classList.remove('active');
+            document.getElementById('dot-2').classList.remove('active');
+            lastRead = "";
+            readCount = 0;
+            startScanner();
+        }
+
+        function goToWasteSection() {
+            document.getElementById('id-confirm-section').classList.add('hidden');
+            document.getElementById('waste-section').classList.remove('hidden');
+            document.getElementById('welcome-msg').innerText = "Hi, " + currentUSN;
+            startWasteCamera();
+        }
+
+        function confirmUSN(usn) {
+            if(!usn) return;
+            showVerificationCheckpoint(usn);
+        }
+
+        async function startWasteCamera() {
+            const video = document.getElementById('webcam');
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                video.srcObject = stream;
+            } catch (err) { console.error(err); }
+        }
+
+        async function captureWaste() {
+            const video = document.getElementById('webcam');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            
+            const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg'));
+            document.getElementById('preview-img').src = URL.createObjectURL(blob);
+            document.getElementById('analyze-btn').innerText = "ANALYZING...";
+            
+            const formData = new FormData();
+            formData.append('usn', currentUSN);
+            formData.append('file', blob, 'waste.jpg');
+
+            const res = await fetch('/bin/predict-waste', { method: 'POST', body: formData });
+            lastDetectionData = await res.json();
+            
+            document.getElementById('waste-section').classList.add('hidden');
+            document.getElementById('analysis-section').classList.remove('hidden');
+            validateWasteItems();
+        }
+
+        function validateWasteItems() {
+            const validWaste = ['bottle', 'plastic', 'paper', 'can', 'metal', 'box', 'cup'];
+            const detected = lastDetectionData.detected.map(i => i.toLowerCase());
+            let isValid = detected.some(d => validWaste.some(v => d.includes(v)));
+            if (detected.includes('rock') && detected.length === 1) isValid = false;
+
+            const tagContainer = document.getElementById('detected-tags');
+            tagContainer.innerHTML = "";
+            if (detected.length === 0) {
+                tagContainer.innerHTML = "<span class='tag'>No Data</span>";
+            } else {
+                lastDetectionData.detected.forEach(item => {
+                    tagContainer.innerHTML += `<span class='tag'>${item.toUpperCase()}</span>`;
+                });
+            }
+
+            if (isValid) {
+                document.getElementById('warning-area').classList.add('hidden');
+                document.getElementById('dispose-btn').disabled = false;
+                document.getElementById('dispose-btn').style.opacity = "1";
+            } else {
+                document.getElementById('warning-area').classList.remove('hidden');
+                document.getElementById('dispose-btn').disabled = true;
+                document.getElementById('dispose-btn').style.opacity = "0.3";
+            }
+        }
+
+        async function processDisposal() {
+            document.getElementById('dispose-btn').innerText = "SYNCING...";
+            const res = await fetch('/bin/confirm-dispose', {
+                method: 'POST',
+                body: new URLSearchParams({
+                    'usn': currentUSN,
+                    'items': lastDetectionData.detected.join(','),
+                    'img_path': lastDetectionData.img_path,
+                    'dev_override': document.getElementById('dev-override').value 
+                })
+            });
+            finalRewardData = await res.json();
+            document.getElementById('analysis-section').classList.add('hidden');
+            if (finalRewardData.reward_type === 'WiFi') {
+                document.getElementById('wifi-section').classList.remove('hidden');
+            } else {
+                showGenericRewardScreen();
+            }
+        }
+
+        function showGenericRewardScreen() {
+            document.getElementById('wifi-section').classList.add('hidden');
+            document.getElementById('generic-reward-section').classList.remove('hidden');
+            document.getElementById('final-reward-name').innerText = finalRewardData.reward_type.toUpperCase();
+            document.getElementById('final-reward-desc').innerText = finalRewardData.description;
+        }
+
+        function retakePhoto() {
+            document.getElementById('analysis-section').classList.add('hidden');
+            document.getElementById('waste-section').classList.remove('hidden');
+            document.getElementById('analyze-btn').innerText = "ANALYZE OBJECT";
+            startWasteCamera();
+        }
+    </script>
+</body>
+</html>

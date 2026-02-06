@@ -1,0 +1,33 @@
+<div class="card">
+    <h2>Dustbin Maintenance Requests</h2>
+    <table border="1" style="width: 100%; border-collapse: collapse;">
+        <tr style="background: #4ecca3; color: #1a1a2e;">
+            <th>USN</th>
+            <th>Bin ID</th>
+            <th>Issues</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        {% for c in complaints %}
+        <tr>
+            <td>{{ c.usn }}</td>
+            <td><b>{{ c.bin_id }}</b></td>
+            <td>{{ c.reasons | join(', ') }}</td>
+            <td>
+                <span style="color: {{ 'orange' if c.status == 'open' else 'lightgreen' }}">
+                    {{ c.status.upper() }}
+                </span>
+            </td>
+            <td>
+                {% if c.status == 'open' %}
+                <form action="/admin/resolve-complaint/{{ c._id }}" method="post">
+                    <button type="submit">Mark Resolved</button>
+                </form>
+                {% else %}
+                ✅ Fixed
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>

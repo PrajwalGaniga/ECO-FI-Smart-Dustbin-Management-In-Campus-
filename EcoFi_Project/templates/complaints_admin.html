@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Fi Admin | Maintenance Command</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    
+    <style>
+        :root {
+            --primary: #4ECCA3;
+            --primary-glow: rgba(78, 204, 163, 0.3);
+            --bg: #0B0E14;
+            --surface: #161B22;
+            --surface-light: #21262D;
+            --border: #30363D;
+            --text-main: #E6EDF3;
+            --text-muted: #8B949E;
+            --danger: #E94560;
+            --sidebar-width: 260px;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            display: flex; 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 32px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links { padding: 0 16px; flex-grow: 1; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(78, 204, 163, 0.1);
+            color: var(--primary);
+        }
+        .nav-item.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+
+        /* Main Content Layout */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            width: calc(100% - var(--sidebar-width));
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-header {
+            height: 80px;
+            background: rgba(11, 14, 20, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .content-area { 
+            padding: 40px; 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            width: 100%;
+        }
+
+        .complaint-card { 
+            background: var(--surface); 
+            border-radius: 20px; 
+            padding: 24px; 
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .complaint-card.resolved { opacity: 0.7; border-left: 4px solid var(--text-muted); }
+        .complaint-card.open { border-left: 4px solid var(--danger); }
+
+        .reasons-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .reason-badge { 
+            background: var(--surface-light); 
+            padding: 6px 12px; 
+            border-radius: 8px; 
+            font-size: 11px; 
+            font-weight: 600; 
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+        .status-pill.open { background: rgba(233, 69, 96, 0.1); color: var(--danger); }
+        .status-pill.fixed { background: rgba(78, 204, 163, 0.1); color: var(--primary); }
+
+        .btn-resolve { 
+            background: var(--primary); 
+            color: var(--bg); 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; }
+            .sidebar span:not(.material-symbols-outlined) { display: none; }
+            .main-wrapper { margin-left: 80px; width: calc(100% - 80px); }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <span class="material-symbols-outlined" style="font-size: 32px;">recycling</span>
+            <span>Eco-Fi</span>
+        </div>
+        <nav class="nav-links">
+            <a href="/dashboard" class="nav-item">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="/manage-dustbins" class="nav-item">
+                <span class="material-symbols-outlined">delete</span>
+                <span>Dustbins</span>
+            </a>
+            <a href="/leaderboard" class="nav-item">
+                <span class="material-symbols-outlined">leaderboard</span>
+                <span>Leaderboard</span>
+            </a>
+            <a href="/admin/complaints" class="nav-item active">
+                <span class="material-symbols-outlined">handyman</span>
+                <span>Maintenance</span>
+            </a>
+            <a href="/warnings" class="nav-item">
+                <span class="material-symbols-outlined">security</span>
+                <span>Security</span>
+            </a>
+        </nav>
+        <div style="padding: 20px;">
+            <a href="/" class="nav-item" style="color: var(--danger);">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="top-header">
+            <div style="font-weight: 600; opacity: 0.8; display: flex; align-items: center; gap: 8px;">
+                <span class="material-symbols-outlined" style="color:var(--primary)">verified_user</span>
+                Administrator Portal
+            </div>
+        </header>
+
+        <main class="content-area">
+            <div style="margin-bottom: 40px;">
+                <h1>Maintenance Queue</h1>
+                <p style="color: var(--text-muted);">Resolve hardware issues reported by the student community.</p>
+            </div>
+
+            <div class="complaint-container">
+                {% if not reports %}
+                    <div style="text-align: center; padding: 80px 20px; color: var(--text-muted);">
+                        <span class="material-symbols-outlined" style="font-size: 64px; opacity: 0.3;">check_circle</span>
+                        <h2>Zero Pending Issues</h2>
+                    </div>
+                {% endif %}
+
+                {% for report in reports %}
+                <div class="complaint-card {{ 'open' if report.status == 'open' else 'resolved' }}">
+                    <div>
+                        <span style="font-size: 11px; font-weight: 800; color: var(--primary); text-transform: uppercase;">Hardware ID</span>
+                        <h3 style="font-size: 20px; font-weight: 700;">{{ report.bin_id }}</h3>
+                        <p style="font-size: 13px; color: var(--text-muted);">Reported by <b>{{ report.usn }}</b></p>
+                        
+                        <div class="reasons-list">
+                            {% for reason in report.reasons %}
+                                <span class="reason-badge">{{ reason | upper }}</span> {% endfor %}
+                        </div>
+                    </div>
+
+                    <div style="text-align: right;">
+                        <span class="status-pill {{ 'open' if report.status == 'open' else 'fixed' }}">
+                            {{ report.status | upper }} </span>
+                        
+                        {% if report.status == 'open' %}
+                        <form action="/admin/resolve-complaint/{{ report._id }}" method="POST">
+                            <button type="submit" class="btn-resolve">
+                                <span class="material-symbols-outlined" style="font-size: 18px;">build</span>
+                                Mark Fixed
+                            </button>
+                        </form>
+                        {% else %}
+                            <div style="color: var(--primary); font-weight: 700; display: flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                                <span class="material-symbols-outlined">verified</span>
+                                Operational
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

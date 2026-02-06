@@ -1,0 +1,43 @@
+name: ecofi_student_app
+description: "Production-ready Eco-Fi Student Application."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  
+  # --- Runtime Dependencies (Moved from dev_dependencies) ---
+  http: ^1.1.0           # For API Handshakes
+  wifi_iot: ^0.3.19      # For Tunnel Connections
+  intl: ^0.19.0          # For IST Time Formatting
+  
+  # --- Feature Packages ---
+  qr_flutter: ^4.1.0     # For generating Wi-Fi and Vendor QR codes
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  
+  # --- App Icon Generator ---
+  flutter_launcher_icons: ^0.13.1
+
+# --- ICON CONFIGURATION ---
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/app-logo.png" # Path where you placed the image
+  min_sdk_android: 21 
+
+flutter:
+  uses-material-design: true
+
+  # --- ASSETS REGISTRATION ---
+  assets:
+    - assets/app-logo.png
